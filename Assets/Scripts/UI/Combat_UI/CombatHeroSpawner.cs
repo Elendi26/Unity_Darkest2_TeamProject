@@ -43,13 +43,20 @@ public class CombatHeroSpawner : MonoBehaviour
     // 소환한 영웅들의 대한 정보를 전달할 수 있도록 리스트로 만들어 추가하고 프로퍼티로 외부에서 확인할 수 있게 한다.
     private List<CEntityRuntimeData> _spawnedHeroData = new List<CEntityRuntimeData>();
 
+    // 파괴되어도 저장할 수 있게 ID로 파티리스트 저장
+    private List<string> _spawnHeroIDs = new List<string>();
+
     private bool _completeSpawned = false;
 
     // 프로퍼티
 
     public List<CEntityRuntimeData> SpawnedHeroData => _spawnedHeroData;
 
+    public List<string> SpawnHeroIDs => _spawnHeroIDs;
+
     public bool CompleteSpawn => _completeSpawned;
+
+
 
     private void Awake()
     {
@@ -136,6 +143,15 @@ public class CombatHeroSpawner : MonoBehaviour
 
         // 꺼낸 모델에 부착된 런타임 데이터 가져오기
         CEntityRuntimeData runtimeData = spawnModel.GetComponent<CEntityRuntimeData>();
+
+        if (runtimeData != null)
+        {
+            _spawnedHeroData.Add(runtimeData);
+
+            _spawnHeroIDs.Add(heroDataSO.HeroID);
+
+        }
+
 
         // 애니메이터 저장
         Animator hAnimator = spawnModel.GetComponent<Animator>();

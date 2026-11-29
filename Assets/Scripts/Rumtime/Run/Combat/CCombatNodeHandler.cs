@@ -844,12 +844,23 @@ public class CCombatNodeHandler : MonoBehaviour, INodeHandler, INodeHandlerGroup
 		bool hasSlot = saveManager != null && saveManager.CurrentSlotIndex >= 0;
 		UserProfileData profile = hasSlot ? saveManager.LoadProfile(saveManager.CurrentSlotIndex) : null;
 		bool canSave = profile != null && profile.PartyHeroes != null;
+
 		List<CEntityRuntimeData> heroes = _heroSpawner.SpawnedHeroData;
+		List<string> heroIDs = _heroSpawner.SpawnHeroIDs;
+
 		int saved = 0;
 
-		for (int i = 0; i < heroes.Count; i++)
+		for (int i = 0; i < heroIDs.Count; i++)
 		{
-			CEntityRuntimeData hero = heroes[i];
+			string heroID = heroIDs[i];
+			
+			if(string.IsNullOrEmpty(heroID))
+			{
+				continue;
+			}
+
+			// 시체까지 소멸했을 경우 null이된다
+			CEntityRuntimeData hero = i < heroes.Count ? heroes[i] : null;
 
 			if (hero == null || hero.HeroBasicData == null)
 			{
@@ -857,12 +868,15 @@ public class CCombatNodeHandler : MonoBehaviour, INodeHandler, INodeHandlerGroup
 			}
 
 			UserProfileData.HeroSaveData save = canSave ? FindSave(profile, hero.HeroBasicData.HeroID) : null;
-			bool isDead = hero.IsDead();
-			int hp = isDead ? 0 : Mathf.Max(0, Mathf.RoundToInt(hero.GetStat(EEntityStat.HP)));
+			bool isDead = (hero == null) || hero.IsDead();
+			int hp = isDead ? 0 : Mathf.Max(1, Mathf.RoundToInt(hero.GetStat(EEntityStat.HP)));
 			int stress = Mathf.Max(0, Mathf.RoundToInt(hero.GetStat(EEntityStat.Stress)));
 
 			// 전투 전 값은 아직 덮어쓰지 않은 프로필에서 (프로필이 없으면 변화 없이)
-			AddResultRow(hero.HeroBasicData, save != null ? save.CurrentHP : hp, hp, save != null ? save.CurrentStress : stress, stress, isDead);
+			if(hero != null && hero.HeroBasicData != null)
+			{
+				AddResultRow(hero.HeroBasicData, save != null ? save.CurrentHP : hp, hp, save != null ? save.CurrentStress : stress, stress, isDead);
+			}
 
 			if (save == null)
 			{
@@ -871,6 +885,13 @@ public class CCombatNodeHandler : MonoBehaviour, INodeHandler, INodeHandlerGroup
 
 			save.CurrentHP = hp;
 			save.CurrentStress = stress;
+
+			// 죽었으면 파티에서 제외처리
+			if(isDead)
+			{
+				save.PartySlotIndex = -1;
+			}
+
 			saved++;
 		}
 
