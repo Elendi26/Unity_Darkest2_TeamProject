@@ -39,6 +39,16 @@ public class CRunSaveData
 		public string ItemId;
 	}
 
+	// 지도 노드 한 칸 진행 상태
+	[Serializable]
+	public struct SNodeSave
+	{
+		public int Id;
+		public bool IsVisited;
+		public bool IsRevealed;
+	}
+
+
 	// 이어하기를 누르면 열 씬 경로
 	public string ScenePath;
 	// 자원 (유물·패물·횃불·바퀴·장갑)
@@ -53,4 +63,12 @@ public class CRunSaveData
 	public bool PartyChosen;
 	// 영웅이 끼운 장신구
 	public List<SHeroTrinketSave> HeroTrinkets = new List<SHeroTrinketSave>();
+	// 생성된 지도 시드
+	public int MapSeed;
+	// 현재 마차가 위치한 노드 Id (-1이면 시작 전)
+	public int CurrentNodeId = -1;
+	// 전체 노드 별 방문, 공개 여부
+	public List<SNodeSave> Nodes = new List<SNodeSave>();
+
+
 }

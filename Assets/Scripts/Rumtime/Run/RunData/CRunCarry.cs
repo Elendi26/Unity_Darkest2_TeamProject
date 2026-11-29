@@ -49,7 +49,7 @@ public static class CRunCarry
 		save.PartyChosen = PartyChosen;
 		save.HeroTrinkets = CHeroTrinkets.ToSave();
 		OnRunSaved?.Invoke(save);
-	}
+    }
 
 	public static bool Restore(CRunSaveData save)
 	{
