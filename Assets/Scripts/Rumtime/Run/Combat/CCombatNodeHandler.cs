@@ -711,7 +711,7 @@ public class CCombatNodeHandler : MonoBehaviour, INodeHandler, INodeHandlerGroup
 	{
 		LogResult(result);
 
-		// 이기거나 졌을 때만 쓰러지는 모습을 기다린다 (건너뛰기·포기는 바로)
+		// 이기거나 졌을 때만 쓰러지는 모습을 기다린다
 		bool isFought = result == ECombatResult.Victory || result == ECombatResult.Defeat;
 
 		if (isFought && _closeDelay > 0f)
@@ -757,7 +757,45 @@ public class CCombatNodeHandler : MonoBehaviour, INodeHandler, INodeHandlerGroup
 		}
 
 		_result = null;
+
+		// 파티 전멸 → 런 세이브를 지우고 타이틀로 (타이틀에는 새 고해만 남는다)
+		if (result == ECombatResult.Defeat && TryEndRunToTitle())
+		{
+			yield break;
+		}
+
 		Finish();
+	}
+
+	// 타이틀 모드가 없으면 (전투 씬만 따로 재생 등) false → 예전처럼 주행으로 돌아간다
+	private bool TryEndRunToTitle()
+	{
+		CGameManager gameManager = FindFirstObjectByType<CGameManager>();
+
+		if (gameManager == null || gameManager.GetGameModeData(gameManager.TitleModeId) == null)
+		{
+			CPrint.Warn("CCombatNodeHandler : 타이틀 모드를 찾을 수 없어 파티 전멸 후 주행으로 돌아갑니다.");
+			return false;
+		}
+
+		int slot = CTutorialProgress.CurrentSlot;
+
+		CRunCarry.Take();
+		CRunProfileSave.ClearRun(slot);
+
+		// 지도 흐름으로 돌아가지 않게 완료 콜백은 버리고 정리만 한다
+		_onComplete = null;
+		Finish();
+		Time.timeScale = 1f;
+
+		if (_logState)
+		{
+			CPrint.Log($"CCombatNodeHandler : 파티 전멸 → 슬롯 {slot} 런 세이브를 지우고 타이틀로 돌아갑니다.");
+		}
+
+		// 타이틀은 Single 로 열린다 → 주행 씬은 함께 내려간다
+		gameManager.ChangeGameMode(gameManager.TitleModeId);
+		return true;
 	}
 
 	private void LogResult(ECombatResult result)
@@ -771,8 +809,10 @@ public class CCombatNodeHandler : MonoBehaviour, INodeHandler, INodeHandlerGroup
 				}
 				break;
 			case ECombatResult.Defeat:
-				// TODO : 파티 전멸 → 런 종료 처리 (지금은 이긴 것처럼 지나간다)
-				CPrint.Warn($"CCombatNodeHandler : '{_combatName}' 파티 전멸 → 런 종료 처리가 아직 없어 그대로 지나갑니다.");
+				if (_logState)
+				{
+					CPrint.Log($"CCombatNodeHandler : '{_combatName}' 파티 전멸 → 결과창을 닫으면 타이틀로");
+				}
 				break;
 			case ECombatResult.Skipped:
 				CPrint.Warn($"CCombatNodeHandler : '{_combatName}' 전투를 건너뜁니다. ({_skipKey})");
