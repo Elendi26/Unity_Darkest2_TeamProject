@@ -184,8 +184,8 @@ public class CCombatCurrentTurn : MonoBehaviour
         if(_entity != null && _entity.IsHero())
         {
             StateReset();
-            _entity.ModifyStat(EEntityStat.HP, -20f);
-            _entity.ShowDamageTextUI(20f);
+            _entity.ModifyStat(EEntityStat.HP, -5f);
+            _entity.ShowDamageTextUI(5f);
 
             if(_entity == null || _entity.IsDead() || _entity.IsCorpse)
             {
