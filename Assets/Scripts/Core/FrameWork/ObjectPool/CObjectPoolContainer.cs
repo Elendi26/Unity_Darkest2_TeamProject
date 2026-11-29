@@ -15,7 +15,7 @@ public class CObjectPoolContainer<T>
     public bool Used { get; private set; }
 
     /// <summary>
-    /// 아이템을 사용 상태로 변경합니다.
+    /// 아이템을 사용 상태로 변경
     /// </summary>
     public void Consume()
     {
@@ -23,7 +23,7 @@ public class CObjectPoolContainer<T>
     }
 
     /// <summary>
-    /// 아이템을 미사용(반환) 상태로 변경합니다.
+    /// 아이템을 미사용(반환) 상태로 변경
     /// </summary>
     public void Release()
     {

@@ -37,7 +37,7 @@ public class CNodeSceneModeTrigger : MonoBehaviour
     }
 
     /// <summary>
-    /// 지정한 모드 ID을 Additive로 엽니다.
+    /// 지정한 모드 ID을 Additive로 열기
     /// </summary>
     public void OpenAdditiveMode(string modeId)
     {

@@ -17,7 +17,7 @@ public abstract class CGameDataSO : ScriptableObject
     {
         if (string.IsNullOrWhiteSpace(_id))
         {
-            CPrint.Warn($"{name} : ID가 비어 있습니다.");
+            CPrint.Warn($"CGameDataSO : {name} : ID가 비어 있습니다.");
         }
     }
 }
