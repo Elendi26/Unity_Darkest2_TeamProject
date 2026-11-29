@@ -24,6 +24,11 @@ public class CombatDirection_UI : MonoBehaviour
 
     #endregion
 
+    // 내부 변수
+
+    private bool _isDeathblow = false;
+
+
     /// <summary>
     /// 대미지 연출용 함수
     /// </summary>
@@ -32,6 +37,11 @@ public class CombatDirection_UI : MonoBehaviour
     {
         if(_deathblowImage != null)
         {
+            if(_isDeathblow == true)
+            {
+                return;
+            }
+
             _deathblowImage.gameObject.SetActive(false);
         }
 
@@ -60,6 +70,8 @@ public class CombatDirection_UI : MonoBehaviour
     /// </summary>
     public void OnDeathblow()
     {
+        _isDeathblow = true;
+
         if(_damageText != null)
         {
             _damageText.gameObject.SetActive(false);
@@ -75,27 +87,27 @@ public class CombatDirection_UI : MonoBehaviour
 
     public void OnDeathDoor(bool isDeathDoor)
     {
-        if(_deathblowImage != null)
-        {
-            _deathblowImage.gameObject.SetActive(false);
-        }
-
         if(_damageText != null)
         {
-            _damageText.gameObject.SetActive(true);
-
             if (isDeathDoor)
             {
-                _damageText.text = "죽음의 일격 저항";
+                _damageText.gameObject.SetActive(true);
+                _damageText.text = "죽음의 문턱";
                 _damageText.color = Color.yellow;
             }
 
             else
             {
-                _damageText.text = "죽음의 문턱!";
-                _damageText.color = Color.red;
+                _isDeathblow = true;
+                _deathblowImage.gameObject.SetActive(true);
             }
+
             StartCoroutine(FadeUICoroutine());
+        }
+
+        else
+        {
+            OnDeathblow();
         }
     }
 

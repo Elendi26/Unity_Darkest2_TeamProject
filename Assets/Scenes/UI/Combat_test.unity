@@ -918,8 +918,6 @@ MonoBehaviour:
   - {fileID: 555044272}
   - {fileID: 1981954928}
   - {fileID: 42652453}
-  disValue: 0.5
-  sclValue: 1.14
 --- !u!4 &52760427
 Transform:
   m_ObjectHideFlags: 0
@@ -9259,6 +9257,8 @@ MonoBehaviour:
   - {fileID: 1792426982}
   - {fileID: 1436858329}
   - {fileID: 2137331080}
+  disValue: 0.5
+  sclValue: 1.5
 --- !u!114 &745070488
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14369,7 +14369,7 @@ Canvas:
   serializedVersion: 3
   m_RenderMode: 0
   m_Camera: {fileID: 1689759912}
-  m_PlaneDistance: 100
+  m_PlaneDistance: 9.8
   m_PixelPerfect: 0
   m_ReceivesEvents: 1
   m_OverrideSorting: 0
