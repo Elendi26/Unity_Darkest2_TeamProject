@@ -75,6 +75,9 @@ public class CombatHeroSpawner : MonoBehaviour
 
     void Start()
     {
+        _spawnedHeroData.Clear();
+        _spawnHeroIDs.Clear();
+
         // 프로필 데이터를 불러오고
         if (DataSaveManager.Instance != null)
         {
@@ -146,8 +149,10 @@ public class CombatHeroSpawner : MonoBehaviour
 
         if (runtimeData != null)
         {
+            CPrint.Log("런타임 데이터 파티 리스트에 추가 완료");
             _spawnedHeroData.Add(runtimeData);
 
+            CPrint.Log("영웅 고유 ID 추가 완료");
             _spawnHeroIDs.Add(heroDataSO.HeroID);
 
         }
@@ -190,8 +195,6 @@ public class CombatHeroSpawner : MonoBehaviour
         // 런타임 데이터에 데이터 추가하고
         if (runtimeData != null)
         {
-            _spawnedHeroData.Add(runtimeData);
-            
             // 전투시작시 랭크와 영웅 데이터를 연결한다.
             if(_heroRanks[heroSaveData.PartySlotIndex] != null)
             {
