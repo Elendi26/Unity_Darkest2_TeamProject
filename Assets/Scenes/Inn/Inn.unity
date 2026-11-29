@@ -562,26 +562,6 @@ MonoBehaviour:
   _disabledTextColor: {r: 0.45, g: 0.42, b: 0.38, a: 1}
   _sortingOrder: 40
   _garageView: {fileID: 0}
-  _logState: 1
---- !u!114 &800000009
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 800000001}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 031aaf64c34e446b8e1acd353f7b21be, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _lightScale: 0.6
-  _ambientScale: 0.5
-  _shadeColor: {r: 0.02, g: 0.01, b: 0.01, a: 0.25}
-  _vignetteColor: {r: 0, g: 0, b: 0, a: 0.8}
-  _vignetteStart: 0.35
-  _sortingOrder: 30
-  _logState: 1
 --- !u!114 &800000004
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -611,21 +591,45 @@ MonoBehaviour:
   _heroDataPath: EntityBasicDataSO
   _modelScale: 0.85
   _seatOffset: {x: 0, y: 0, z: 0.12}
+  _blendWithRoom: 1
+  _heroGlossiness: 0
+  _heroTint: {r: 0.8, g: 0.68, b: 0.56, a: 1}
   _fillWhenNoParty: 1
   _camera: {fileID: 0}
   _inn: {fileID: 800000003}
   _labelOffset: {x: 0, y: -16}
+  _labelMinBottom: 170
   _barSize: {x: 150, y: 18}
   _nameColor: {r: 0.93, g: 0.83, b: 0.6, a: 1}
   _hpBackColor: {r: 0.18, g: 0.04, b: 0.03, a: 0.9}
   _hpFillColor: {r: 0.72, g: 0.1, b: 0.08, a: 1}
   _stressOnColor: {r: 0.92, g: 0.9, b: 0.86, a: 1}
   _stressOffColor: {r: 0.3, g: 0.28, b: 0.26, a: 0.8}
-  _logState: 1
   _logDetail: 0
   _outlineShader: {fileID: 4800000, guid: 3e046d45b3cf4793b3aed668851091fa, type: 3}
   _outlineColor: {r: 1, g: 0.85, b: 0.55, a: 1}
   _outlineWidth: 3
+  _fitToFreeArea: 1
+  _fitSideMargin: 0.03
+  _fitPadding: {x: 0.12, y: 0.2}
+--- !u!114 &800000009
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 800000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 031aaf64c34e446b8e1acd353f7b21be, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _lightScale: 0.6
+  _ambientScale: 0.5
+  _shadeColor: {r: 0.02, g: 0.01, b: 0.01, a: 0.25}
+  _vignetteColor: {r: 0, g: 0, b: 0, a: 0.8}
+  _vignetteStart: 0.35
+  _sortingOrder: 30
 --- !u!1 &800000011
 GameObject:
   m_ObjectHideFlags: 0
@@ -706,6 +710,12 @@ MonoBehaviour:
     \uD558\uB124."
   - "\uACE0\uCE60 \uB370\uAC00 \uC788\uC73C\uBA74 \uB9D0\uB9CC \uD558\uAC8C."
   _inventoryView: {fileID: 0}
+  _showCoach: 1
+  _coachYaw: -110
+  _coachPitch: 8
+  _coachFov: 25
+  _coachLightColor: {r: 1, g: 0.85, b: 0.65, a: 1}
+  _coachLightIntensity: 2.5
   _logState: 1
 --- !u!1 &820000001
 GameObject:
@@ -936,6 +946,7 @@ MonoBehaviour:
   _tabOffColor: {r: 0.4, g: 0.37, b: 0.33, a: 1}
   _inventoryView: {fileID: 0}
   _openInventory: 1
+  _showSupplyTab: 0
 --- !u!1 &820000101
 GameObject:
   m_ObjectHideFlags: 0
@@ -1006,22 +1017,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Inn_Interior
       objectReference: {fileID: 0}
-    - target: {fileID: 4100000000000000007, guid: 604de37a9a5ae7b8c3229f6abcfab5a9, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: -0.095
-      objectReference: {fileID: 0}
-    - target: {fileID: 4100000000000000005, guid: 604de37a9a5ae7b8c3229f6abcfab5a9, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: -0.06
-      objectReference: {fileID: 0}
-    - target: {fileID: 4100000000000000051, guid: 604de37a9a5ae7b8c3229f6abcfab5a9, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -0.3
-      objectReference: {fileID: 0}
-    - target: {fileID: 4200000000000000068, guid: 604de37a9a5ae7b8c3229f6abcfab5a9, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 4100000000000000001, guid: 604de37a9a5ae7b8c3229f6abcfab5a9, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -1048,6 +1043,22 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4100000000000000001, guid: 604de37a9a5ae7b8c3229f6abcfab5a9, type: 3}
       propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4100000000000000005, guid: 604de37a9a5ae7b8c3229f6abcfab5a9, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.06
+      objectReference: {fileID: 0}
+    - target: {fileID: 4100000000000000007, guid: 604de37a9a5ae7b8c3229f6abcfab5a9, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.095
+      objectReference: {fileID: 0}
+    - target: {fileID: 4100000000000000051, guid: 604de37a9a5ae7b8c3229f6abcfab5a9, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 4200000000000000068, guid: 604de37a9a5ae7b8c3229f6abcfab5a9, type: 3}
+      propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents:
