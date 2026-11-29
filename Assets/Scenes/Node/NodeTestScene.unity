@@ -1788,7 +1788,6 @@ MonoBehaviour:
   _portraitColor: {r: 0.82, g: 0.82, b: 0.82, a: 1}
   _portraitHoverColor: {r: 1, g: 1, b: 1, a: 1}
   _hideUnderOverlayScene: 1
-  _logState: 1
 --- !u!1 &491726556
 GameObject:
   m_ObjectHideFlags: 0
@@ -3706,10 +3705,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _innScenePath: Assets/Scenes/Inn/Inn.unity
+  _leaveFadeDuration: 0.6
+  _enterHealHp: 5
   _shopData: {fileID: 11400000, guid: 38e2a9a63aecc9b705cefaf88c54e4f8, type: 2}
   _garageData: {fileID: 11400000, guid: f5c195146022a1d0ed3744ae017be780, type: 2}
   _runSource: {fileID: 83572737}
   _shopView: {fileID: 0}
+  _inventorySortingOrder: 35
   _logState: 1
 --- !u!1 &936461121
 GameObject:
@@ -5909,6 +5911,22 @@ MonoBehaviour:
   _abandonLabel: "\uC804\uD22C \uD3EC\uAE30"
   _handleCreatureDen: 1
   _handleFortress: 1
+  _showResult: 1
+  _resultFont: {fileID: 0}
+  _victoryReward:
+    _goldMin: 5
+    _goldMax: 15
+    _torchMin: 5
+    _torchMax: 10
+    _oneTrinketChance: 10
+    _twoTrinketChance: 5
+    _rarityWeights:
+    - 4
+    - 2
+    - 1
+    - 0.5
+  _fortressMinTrinkets: 1
+  _rewardOnSkip: 1
   _useBackdrop: 1
   _backdropHeight: 1.8
   _backdropSideOffset: 3.5
@@ -6527,7 +6545,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 197393635}
   m_HandleRect: {fileID: 197393634}
   m_Direction: 2
-  m_Value: 1
+  m_Value: 0
   m_Size: 1
   m_NumberOfSteps: 0
   m_OnValueChanged:
@@ -10401,6 +10419,8 @@ MonoBehaviour:
   _logInput: 0
   _useIntroFade: 1
   _introFade: {fileID: 0}
+  _wheelSoundMinSpeed: 0.5
+  _wheelPitchRange: {x: 0.8, y: 1.15}
 --- !u!4 &2016997092
 Transform:
   m_ObjectHideFlags: 0
@@ -10536,7 +10556,6 @@ MonoBehaviour:
   _sceneGroundMaxHeight: 1.5
   _sceneObjectPadding: 0
   _despawnBehind: 60
-  _logState: 1
 --- !u!114 &2016997095
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10570,7 +10589,6 @@ MonoBehaviour:
   _borderGlow: 9
   _borderGlowAlpha: 0.45
   _borderInset: 3
-  _logState: 1
 --- !u!114 &2016997096
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10595,7 +10613,6 @@ MonoBehaviour:
   _follow: {fileID: 0}
   _skylineOffset: {x: -40.18, y: 15.48, z: 164.27}
   _skylineTurnSmooth: 0.6
-  _logState: 1
 --- !u!1 &2031692948
 GameObject:
   m_ObjectHideFlags: 0
@@ -10744,6 +10761,7 @@ MonoBehaviour:
   _tabOffColor: {r: 0.4, g: 0.37, b: 0.33, a: 1}
   _inventoryView: {fileID: 0}
   _openInventory: 1
+  _showSupplyTab: 0
 --- !u!225 &2057617692
 CanvasGroup:
   m_ObjectHideFlags: 0

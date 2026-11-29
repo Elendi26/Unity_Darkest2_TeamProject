@@ -888,6 +888,9 @@ public class CCombatNodeHandler : MonoBehaviour, INodeHandler, INodeHandlerGroup
 		List<CEntityRuntimeData> heroes = _heroSpawner.SpawnedHeroData;
 		List<string> heroIDs = _heroSpawner.SpawnHeroIDs;
 
+
+		List<UserProfileData.HeroSaveData> aliveHeroes = new List<UserProfileData.HeroSaveData>();
+
 		int saved = 0;
 
 		for (int i = 0; i < heroIDs.Count; i++)
@@ -925,11 +928,26 @@ public class CCombatNodeHandler : MonoBehaviour, INodeHandler, INodeHandlerGroup
 			if(isDead)
 			{
 				save.PartySlotIndex = -1;
+				saved++;
 			}
 
-			saved++;
+			else
+			{
+				// 기존 파티 순서 보존 및 저장
+				aliveHeroes.Add(save);
+			}
+
 		}
 
+		// 오름차순으로 다시 저장
+		aliveHeroes.Sort((a, b) => a.PartySlotIndex.CompareTo(b.PartySlotIndex));
+
+		for(int i = 0; i< aliveHeroes.Count; i++)
+		{
+			aliveHeroes[i].PartySlotIndex = i;
+			saved++;
+		}
+		
 		if (saved == 0)
 		{
 			return;
