@@ -314,6 +314,7 @@ public class CCombatManager : MonoBehaviour
         {
             _roundOver = true;
             UpdateTurnOrder?.Invoke(null, _orderedTurn);
+            ChangePhase(ECombatPhase.RoundOver);
             return;
         }
 

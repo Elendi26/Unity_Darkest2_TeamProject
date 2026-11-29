@@ -41,6 +41,8 @@ public class CombatSkillbar_UI : MonoBehaviour
     // 이벤트
     public event Action<CombatSkillSlot_UI> OnSkillSelected;
 
+    public event Action TurnPass;
+
     private void Start()
     {
         
@@ -245,6 +247,7 @@ public class CombatSkillbar_UI : MonoBehaviour
 
         // 3초 완충시
         slot.GaugeCharge(0f);
+        TurnPass?.Invoke();
         _TurnPassCo = null;
 
 

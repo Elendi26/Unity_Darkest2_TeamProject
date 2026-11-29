@@ -414,7 +414,7 @@ public class CEntityRuntimeData : MonoBehaviour, IRankEntity, ICombatData
         // 시체 소환
         if(IsHero())
         {
-            _corpseModel = Instantiate(CCombatManager.Instance.HCorpsePrefab, transform.position, Quaternion.Euler(0,45f,0), transform);
+            _corpseModel = Instantiate(CCombatManager.Instance.HCorpsePrefab, transform.position, Quaternion.Euler(0, 45f, 0), transform);
             _corpseModel.transform.localPosition = new Vector3(0, 0.6f, 0);
             _corpseModel.transform.localScale = transform.localScale;
         }
@@ -449,6 +449,13 @@ public class CEntityRuntimeData : MonoBehaviour, IRankEntity, ICombatData
         {
             CCombatManager.Instance.RemoveDeadEntityTurn(this);
         }
+
+        // 턴을 진행하다가 시체가 되면 턴 종료
+        if(CCombatManager.Instance.CombatCurrentTurn.Entity == this)
+        {
+            CCombatManager.Instance.TurnOver();
+        }
+
 
     }
 
