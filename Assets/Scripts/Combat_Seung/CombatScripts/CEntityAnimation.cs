@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 
 /*
@@ -59,9 +60,23 @@ public class CEntityAnimation : MonoBehaviour
         }
     }
 
-    public IEnumerator UseSkillAnimationCoroutine()
+    public IEnumerator UseSkillAnimationCoroutine(Transform userTransform, Vector3 userPos, Vector3 userScl, float disValue, float sclValue)
     {
         Debug.Log("스킬 애니메이션 발동");
+
+        Vector3 expandPos = userPos;
+        Vector3 expandScl = userScl;
+
+        if (userTransform != null && Camera.main != null)
+        {
+            Vector3 camDir = (Camera.main.transform.position - userPos).normalized;
+            expandPos = userPos + (camDir * disValue);
+            expandScl = userScl * sclValue;
+
+            userTransform.position = expandPos;
+            userTransform.localScale = expandScl;
+        }
+
 
         _animator.SetTrigger("UseSkill");
 
@@ -69,17 +84,45 @@ public class CEntityAnimation : MonoBehaviour
 
         _animator.SetTrigger($"Skill_Recovery");
 
+        userTransform.position = userPos;
+        userTransform.localScale = userScl;
+
         yield return new WaitForSeconds(_afterSkillDelay);
+
 
         IdleAnimate();
     }
 
-    public IEnumerator HitAnimationCoroutine(Animator target, float useDelay, float afterDelay)
+    public IEnumerator HitAnimationCoroutine
+        (   Animator target,
+            Transform targetTransform,
+            Vector3 targetPos,
+            Vector3 targetScl,
+            float disValue,
+            float sclValue,
+            float useDelay,
+            float afterDelay
+        )
     {
         if(target == null)
         {
             yield break;
         }
+
+        Vector3 expandPos = targetPos;
+        Vector3 expandScl = targetScl;
+
+        if(targetTransform != null && Camera.main != null)
+        {
+            Vector3 camDir = (Camera.main.transform.position - targetPos).normalized;
+            expandPos = targetPos + (camDir * disValue);
+            expandScl = targetScl * sclValue;
+
+            targetTransform.position = expandPos;
+            targetTransform.localScale = expandScl;
+        }
+
+
         target.SetTrigger("Hit");
 
         yield return new WaitForSeconds(useDelay);
@@ -91,7 +134,12 @@ public class CEntityAnimation : MonoBehaviour
 
         target.SetTrigger($"Hit_Recovery");
 
-        yield return new WaitForSeconds(afterDelay);
+        targetTransform.position = targetPos;
+        targetTransform.localScale = targetScl;
+
+        yield return new WaitForSeconds(_afterSkillDelay);
+
+
 
         if (target == null)
         {
@@ -101,12 +149,24 @@ public class CEntityAnimation : MonoBehaviour
         IdleAnimate(target);
     }
 
-    public IEnumerator DodgeAnimationCoroutine(Animator target, float useDelay, float afterDelay)
+    public IEnumerator DodgeAnimationCoroutine
+        (   Animator target,
+            Transform targetTransform,
+            Vector3 targetPos,
+            Vector3 targetScl,
+            float disValue,
+            float sclValue,
+            float useDelay,
+            float afterDelay
+        )
     {
         if (target == null)
         {
             yield break;
         }
+
+        Vector3 expandPos = targetPos;
+        Vector3 expandScl = targetScl;
 
         target.SetTrigger("Dodge");
 
@@ -119,7 +179,11 @@ public class CEntityAnimation : MonoBehaviour
 
         target.SetTrigger($"Dodge_Recovery");
 
-        yield return new WaitForSeconds(afterDelay);
+        targetTransform.position = targetPos;
+        targetTransform.localScale = targetScl;
+
+        yield return new WaitForSeconds(_afterSkillDelay);
+
 
         if (target == null)
         {
