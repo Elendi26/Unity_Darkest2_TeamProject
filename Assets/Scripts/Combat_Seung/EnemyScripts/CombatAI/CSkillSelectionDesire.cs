@@ -264,7 +264,6 @@ public class CSkillSelectionRandom : CSkillSelectionDesire
         Type = ESkillDesireType.Random;
     }
 
-
     public override bool SelectSkill
         (
         CEntityRuntimeData performer,
@@ -272,7 +271,13 @@ public class CSkillSelectionRandom : CSkillSelectionDesire
         CMonsterBrainDecision decision
         )
     {
-        if (performer == null || performer.IsDead() || usableSkills == null || usableSkills.Count == 0 || decision == null)
+        if (
+            performer == null || 
+            performer.IsDead() || 
+            usableSkills == null || 
+            usableSkills.Count == 0 || 
+            decision == null
+            )
         {
             return false;
         }
