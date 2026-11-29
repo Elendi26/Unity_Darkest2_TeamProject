@@ -4,7 +4,6 @@ using UnityEngine;
 
 public class CGameManager : CManagerSingleton<CGameManager>
 {
-    protected override bool IsDontDestroy => true;
 
     #region 인스펙터
     [SerializeField] private CGameModeDatabaseSO _gameModeDB;
@@ -21,6 +20,7 @@ public class CGameManager : CManagerSingleton<CGameManager>
     private bool _isQuitting;
 
     #region 프로퍼티
+    protected override bool IsDontDestroy => true;
     public CGameModeDataSO CurrentGameMode { get; private set; }
     public string TitleModeId => _titleModeId;
     public string NodeModeId => _nodeModeId;
