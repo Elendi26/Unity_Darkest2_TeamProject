@@ -42,12 +42,92 @@ public class CInventoryView : MonoBehaviour
 	private CRunContext _ctx;
 	private int _selected = -1;
 	private bool _isOpen;
+	// 여관처럼 늘 펼쳐 두는 동안 → 닫기·토글을 막는다
+	private bool _isPinned;
+	private bool _wasOpenBeforePin;
+	private bool _addedPinCanvas;
+	private bool _prevOverrideSorting;
+	private int _prevSortingOrder;
 	private IInventoryUseHandler _useHandler;
 	private Text _useLabel;
 	private string _defaultUseLabel;
 	#endregion
 
 	public bool IsOpen => _isOpen;
+	// 늘 펼쳐 둔 상태인지 (여관)
+	public bool IsPinned => _isPinned;
+
+	/// <summary>
+	/// 짐칸을 펼친 채로 고정한다 (닫기 버튼·I 키로 닫히지 않고, 다른 화면 위에 그린다) / 경태
+	/// </summary>
+	public void SetPinned(bool pinned, int sortingOrder)
+	{
+		if (_isPinned == pinned)
+		{
+			return;
+		}
+
+		if (pinned)
+		{
+			_wasOpenBeforePin = _isOpen;
+			RaiseCanvas(sortingOrder);
+			Open();
+			_isPinned = _isOpen;
+
+			if (!_isPinned)
+			{
+				RestoreCanvas();
+				return;
+			}
+		}
+		else
+		{
+			_isPinned = false;
+			RestoreCanvas();
+
+			if (!_wasOpenBeforePin)
+			{
+				Close();
+			}
+		}
+
+		if (_closeButton != null)
+		{
+			_closeButton.gameObject.SetActive(!_isPinned);
+		}
+	}
+
+	// 여관 분위기 막(어두운 덮개)보다 위에 그린다
+	private void RaiseCanvas(int sortingOrder)
+	{
+		Canvas canvas = GetComponent<Canvas>();
+
+		_addedPinCanvas = canvas == null;
+
+		if (_addedPinCanvas)
+		{
+			canvas = gameObject.AddComponent<Canvas>();
+			gameObject.AddComponent<GraphicRaycaster>();
+		}
+
+		_prevOverrideSorting = canvas.overrideSorting;
+		_prevSortingOrder = canvas.sortingOrder;
+		canvas.overrideSorting = true;
+		canvas.sortingOrder = sortingOrder;
+	}
+
+	private void RestoreCanvas()
+	{
+		Canvas canvas = GetComponent<Canvas>();
+
+		if (canvas == null)
+		{
+			return;
+		}
+
+		canvas.overrideSorting = !_addedPinCanvas && _prevOverrideSorting;
+		canvas.sortingOrder = _addedPinCanvas ? 0 : _prevSortingOrder;
+	}
 
 	// 다른 화면이 '사용' 버튼을 맡는다 (null 이면 원래대로)
 	public void SetUseHandler(IInventoryUseHandler handler)
@@ -287,6 +367,12 @@ public class CInventoryView : MonoBehaviour
 	private void SetOpen(bool isOpen)
 	{
 		if (_isOpen == isOpen)
+		{
+			return;
+		}
+
+		// 고정해 둔 동안은 닫지 않는다 (상점·정비공·영웅 창이 닫으면서 같이 닫으려 해도)
+		if (!isOpen && _isPinned)
 		{
 			return;
 		}

@@ -24,6 +24,8 @@ public class CInnNodeHandler : MonoBehaviour, INodeHandler
 	[SerializeField] private MonoBehaviour _runSource;
 	// 상점 화면 (비우면 여관 씬 밖에서 찾는다)
 	[SerializeField] private CShopView _shopView;
+	// 여관에 있는 동안 펼쳐 두는 짐칸의 정렬 순서 → 분위기 막(30)보다 위, 여관 메뉴(40)보다 아래
+	[SerializeField] private int _inventorySortingOrder = 35;
 	[SerializeField] private bool _logState = true;
 	#endregion
 
@@ -134,6 +136,7 @@ public class CInnNodeHandler : MonoBehaviour, INodeHandler
 		_session = new CInnSession(_inn, _node, GetRunContext(), GetStagecoach(), FindShopView(), _shopData, _garageData);
 		_session.Begin(Leave, SaveAndQuit);
 		_isInside = true;
+		SetInnPanels(true);
 
 		if (_logState)
 		{
@@ -336,6 +339,30 @@ public class CInnNodeHandler : MonoBehaviour, INodeHandler
 		}
 	}
 
+	// 여관에 있는 동안 → 짐칸은 오른쪽에 펼쳐 두고, 지도는 못 열게
+	private void SetInnPanels(bool isInside)
+	{
+		CInventoryView[] inventories = FindObjectsByType<CInventoryView>(FindObjectsSortMode.None);
+
+		for (int i = 0; i < inventories.Length; i++)
+		{
+			if (inventories[i] != null && inventories[i].gameObject.scene != _innScene)
+			{
+				inventories[i].SetPinned(isInside, _inventorySortingOrder);
+			}
+		}
+
+		CMapPanelToggle[] maps = FindObjectsByType<CMapPanelToggle>(FindObjectsSortMode.None);
+
+		for (int i = 0; i < maps.Length; i++)
+		{
+			if (maps[i] != null)
+			{
+				maps[i].SetLocked(isInside);
+			}
+		}
+	}
+
 	// 곧 내릴 여관 씬의 AudioListener 를 끈다 (씬과 함께 사라지니 되돌리지 않는다)
 	private void MuteInnScene()
 	{
@@ -414,6 +441,11 @@ public class CInnNodeHandler : MonoBehaviour, INodeHandler
 
 	private void EndSession()
 	{
+		if (_isInside)
+		{
+			SetInnPanels(false);
+		}
+
 		_isInside = false;
 
 		if (_session != null)

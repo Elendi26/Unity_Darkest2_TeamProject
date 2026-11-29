@@ -57,6 +57,15 @@ public class CGarageView : MonoBehaviour, IInventoryUseHandler
 	};
 	// 상점이 열리면 오른쪽 짐칸 패널도 연다 (비우면 씬에서 찾는다)
 	[SerializeField] private CInventoryView _inventoryView;
+	[Header("가운데 마차 그림")]
+	// 주행 씬 마차를 복제해 찍어 보여 준다
+	[SerializeField] private bool _showCoach = true;
+	// 마차를 바라보는 방향 (도) → 좌우 돌림 (-90 = 옆에서, 말이 오른쪽), 내려다보는 각
+	[SerializeField] private float _coachYaw = -110f;
+	[SerializeField] private float _coachPitch = 8f;
+	[SerializeField] private float _coachFov = 25f;
+	[SerializeField] private Color _coachLightColor = new Color(1f, 0.85f, 0.65f, 1f);
+	[SerializeField] private float _coachLightIntensity = 2.5f;
 	[SerializeField] private bool _logState = true;
 	#endregion
 
@@ -117,6 +126,8 @@ public class CGarageView : MonoBehaviour, IInventoryUseHandler
 	private CStagecoach _stagecoach;
 	private int _hovered = -1;
 	private bool _openedInventory;
+	private RawImage _coachImage;
+	private readonly CCoachPreview _coachPreview = new CCoachPreview();
 	#endregion
 
 	// 화면이 열려 있는지
@@ -186,6 +197,7 @@ public class CGarageView : MonoBehaviour, IInventoryUseHandler
 		SetVisible(true);
 		RefreshAll();
 		OpenInventory();
+		ShowCoach();
 		CRunSound.PlayOpenUI();
 	}
 
@@ -202,6 +214,7 @@ public class CGarageView : MonoBehaviour, IInventoryUseHandler
 		_onLeave = null;
 		SetVisible(false);
 		CloseInventory();
+		HideCoach();
 
 		if (wasOpen)
 		{
@@ -215,6 +228,38 @@ public class CGarageView : MonoBehaviour, IInventoryUseHandler
 		{
 			_stagecoach.OnEquipped -= HandleEquipChanged;
 			_stagecoach.OnUnequipped -= HandleEquipChanged;
+		}
+
+		HideCoach();
+	}
+
+	// 가운데 빈 곳에 마차 모델을 찍어 띄운다 (마차가 없으면 비워 둔다)
+	private void ShowCoach()
+	{
+		if (!_showCoach || _coachImage == null)
+		{
+			return;
+		}
+
+		Rect rect = _coachImage.rectTransform.rect;
+		float aspect = rect.height > 0f ? rect.width / rect.height : 16f / 9f;
+		int height = 720;
+		int width = Mathf.RoundToInt(height * aspect);
+
+		bool shown = _coachPreview.Show(width, height, _coachYaw, _coachPitch, _coachFov, _coachLightColor, _coachLightIntensity);
+
+		_coachImage.texture = shown ? _coachPreview.Texture : null;
+		_coachImage.enabled = shown;
+	}
+
+	private void HideCoach()
+	{
+		_coachPreview.Hide();
+
+		if (_coachImage != null)
+		{
+			_coachImage.texture = null;
+			_coachImage.enabled = false;
 		}
 	}
 
@@ -631,6 +676,12 @@ public class CGarageView : MonoBehaviour, IInventoryUseHandler
 	// 정비공 화면이 주행 HUD 를 덮으므로 → 짐칸 패널만 자기 캔버스로 그 위에 올린다
 	private void RaiseInventory(bool raise)
 	{
+		// 여관에서 고정해 둔 짐칸은 이미 위에 그려진다 → 정렬을 건드리지 않는다
+		if (_inventoryView.IsPinned)
+		{
+			return;
+		}
+
 		Canvas canvas = _inventoryView.GetComponent<Canvas>();
 
 		if (canvas == null)
@@ -735,6 +786,13 @@ public class CGarageView : MonoBehaviour, IInventoryUseHandler
 		RectTransform center = CUIBuilder.CreateRect("Center", layout);
 
 		Stretch(center, new Vector2(0.28f, 0f), new Vector2(0.76f, 1f));
+
+		// 바퀴·장갑 줄 위 빈 곳 → 마차 그림 (설명 상자보다 먼저 만들어 뒤에 깔린다)
+		_coachImage = new GameObject("CoachPreview", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+		_coachImage.rectTransform.SetParent(center, false);
+		Stretch(_coachImage.rectTransform, new Vector2(0f, 0.41f), new Vector2(1f, 0.93f));
+		_coachImage.raycastTarget = false;
+		_coachImage.enabled = false;
 
 		BuildStats(center);
 		BuildSlots(center);
@@ -1018,7 +1076,7 @@ public class CGarageView : MonoBehaviour, IInventoryUseHandler
 		rect.offsetMax = Vector2.zero;
 	}
 
-	// 앵커 한 점에 크기·위치로 둔다 (피벗은 가운데)
+	// 앵커 한 점에 크기·위치로 둔다
 	private static void Place(RectTransform rect, Vector2 anchor, Vector2 position, Vector2 size)
 	{
 		rect.anchorMin = anchor;
@@ -1028,7 +1086,7 @@ public class CGarageView : MonoBehaviour, IInventoryUseHandler
 		rect.sizeDelta = size;
 	}
 
-	// 왼쪽 위 앵커에 왼쪽 가운데 피벗으로 둔다 (글이 position.x 에서 시작)
+	// 왼쪽 위 앵커에 왼쪽 가운데 피벗으로 둔다
 	private static void PlaceLeft(RectTransform rect, Vector2 position, Vector2 size)
 	{
 		rect.anchorMin = new Vector2(0f, 1f);
