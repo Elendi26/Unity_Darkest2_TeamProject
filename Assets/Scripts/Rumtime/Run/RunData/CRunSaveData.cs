@@ -45,7 +45,7 @@ public class CRunSaveData
 	{
 		public int Id;
 		public bool IsVisited;
-		public bool IsRevealed
+		public bool IsRevealed;
 	}
 
 
