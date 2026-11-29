@@ -25,9 +25,38 @@ public class CMapPanelToggle : MonoBehaviour
 	private Coroutine _moveRoutine;
 	private float _progress;
 	private bool _isOpen;
+	// 여관처럼 지도를 못 여는 동안
+	private bool _isLocked;
+	private bool _wasOpenBeforeLock;
 	#endregion
 
 	public bool IsOpen => _isOpen;
+
+	/// <summary>
+	/// 지도를 닫고 못 열게 막는다 (풀면 잠그기 전 상태로) / 경태
+	/// </summary>
+	public void SetLocked(bool locked)
+	{
+		if (_isLocked == locked)
+		{
+			return;
+		}
+
+		if (locked)
+		{
+			_wasOpenBeforeLock = _isOpen;
+			SetOpen(false);
+			_isLocked = true;
+			return;
+		}
+
+		_isLocked = false;
+
+		if (_wasOpenBeforeLock)
+		{
+			SetOpen(true);
+		}
+	}
 
 	private void Awake()
 	{
@@ -92,6 +121,11 @@ public class CMapPanelToggle : MonoBehaviour
 	private void SetOpen(bool isOpen)
 	{
 		if (_isOpen == isOpen)
+		{
+			return;
+		}
+
+		if (isOpen && _isLocked)
 		{
 			return;
 		}

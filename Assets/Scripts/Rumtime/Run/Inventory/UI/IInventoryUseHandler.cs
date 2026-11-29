@@ -1,4 +1,3 @@
-// 짐칸 '사용' 버튼을 잠시 다른 화면이 맡는다 (예: 정비공 화면이 열려 있으면 마차 아이템을 '장착')
 public interface IInventoryUseHandler
 {
 	// 버튼에 띄울 글자

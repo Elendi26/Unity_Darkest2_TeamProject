@@ -59,6 +59,12 @@ public class CInnPartyView : MonoBehaviour
 	[SerializeField] private Shader _outlineShader;
 	[SerializeField] private Color _outlineColor = new Color(1f, 0.85f, 0.55f, 1f);
 	[SerializeField] private float _outlineWidth = 3f;
+	// 짐칸 패널 왼쪽 남은 화면에 영웅이 모두 들어오게 카메라를 밀고 당긴다
+	[SerializeField] private bool _fitToFreeArea = true;
+	// 남은 화면 양옆 여백 (화면 너비 비율)
+	[SerializeField] private float _fitSideMargin = 0.03f;
+	// 뼈 상자를 넓히는 비율 (영웅 키 대비 좌우, 위) → 뼈는 몸·모자 안쪽에 있으니까
+	[SerializeField] private Vector2 _fitPadding = new Vector2(0.12f, 0.2f);
 	#endregion
 
 	#region 내부 변수
@@ -83,6 +89,18 @@ public class CInnPartyView : MonoBehaviour
 	private CSeated _hovered;
 	private RectTransform _labelRoot;
 	private Font _font;
+	// 짐칸·지도가 열리면 이름표를 숨긴다 (이름표가 메뉴 캔버스라 그 위에 그려지니까)
+	private CInventoryView _inventoryView;
+	private CMapPanelToggle _mapToggle;
+	private bool _isCovered;
+	// 카메라 맞추기 → 씬에 놓인 처음 위치에서 계산한다 (해상도가 바뀌면 다시)
+	private bool _hasCameraBase;
+	private Vector3 _cameraBasePosition;
+	private Vector2 _fitScreen;
+	private float _fitRight = -1f;
+	private int _fitWaitFrames = 3;
+	private readonly List<Vector3> _fitPoints = new List<Vector3>();
+	private readonly Vector3[] _corners = new Vector3[4];
 	#endregion
 
 	private void Start()
@@ -99,6 +117,8 @@ public class CInnPartyView : MonoBehaviour
 
 		_font = CUIBuilder.GetDefaultFont();
 		_labelRoot = _inn != null && _inn.MenuRoot != null ? _inn.MenuRoot : CUIBuilder.CreateOverlayCanvas("InnPartyCanvas", transform, 39, false);
+		_inventoryView = FindFirstObjectByType<CInventoryView>();
+		_mapToggle = FindFirstObjectByType<CMapPanelToggle>();
 
 		SeatParty();
 	}
@@ -111,6 +131,13 @@ public class CInnPartyView : MonoBehaviour
 
 	private void LateUpdate()
 	{
+		TickCameraFit();
+
+		// 여관에서 고정한 짐칸은 영웅 옆에 있어 가리지 않는다
+		bool inventoryCovers = _inventoryView != null && _inventoryView.IsOpen && !_inventoryView.IsPinned;
+
+		_isCovered = inventoryCovers || (_mapToggle != null && _mapToggle.IsOpen);
+
 		// 해상도가 바뀌어도 의자 아래를 따라가게 매 프레임 맞춘다
 		for (int i = 0; i < _seated.Count; i++)
 		{
@@ -730,6 +757,298 @@ public class CInnPartyView : MonoBehaviour
 	}
 
 	// 의자 바닥 위치를 화면 좌표로 옮겨 그 아래에 둔다
+	#region 카메라 맞추기
+	// 해상도나 짐칸 자리가 바뀌었을 때만 다시 맞춘다
+	private void TickCameraFit()
+	{
+		if (!_fitToFreeArea || _camera == null || _seated.Count == 0)
+		{
+			return;
+		}
+
+		// 앉는 애니메이션이 몇 번 적용된 뒤에 잰다 → 첫 프레임은 서 있는 자세일 수 있다
+		if (_fitWaitFrames > 0)
+		{
+			_fitWaitFrames--;
+			return;
+		}
+
+		float right = GetFreeRight();
+		Vector2 screen = new Vector2(Screen.width, Screen.height);
+
+		if (_hasCameraBase && screen == _fitScreen && Mathf.Approximately(right, _fitRight))
+		{
+			return;
+		}
+
+		if (!_hasCameraBase)
+		{
+			_cameraBasePosition = _camera.transform.position;
+			_hasCameraBase = true;
+		}
+
+		_fitScreen = screen;
+		_fitRight = right;
+		FitCamera(right);
+	}
+
+	// 짐칸 패널 왼쪽 끝 (화면 너비 비율, 짐칸이 없으면 1)
+	private float GetFreeRight()
+	{
+		RectTransform rect = _inventoryView != null ? _inventoryView.transform as RectTransform : null;
+
+		if (rect == null || Screen.width <= 0)
+		{
+			return 1f;
+		}
+
+		Canvas canvas = rect.GetComponentInParent<Canvas>();
+		Canvas root = canvas != null ? canvas.rootCanvas : null;
+		Camera uiCamera = root != null && root.renderMode != RenderMode.ScreenSpaceOverlay ? root.worldCamera : null;
+
+		// 짐칸은 위아래로만 미끄러진다 → 닫혀 있어도 왼쪽 끝은 같다
+		rect.GetWorldCorners(_corners);
+
+		float left = RectTransformUtility.WorldToScreenPoint(uiCamera, _corners[0]).x / Screen.width;
+
+		return Mathf.Clamp(left, 0.3f, 1f);
+	}
+
+	// 처음 위치에서 뒤로 물러나는 거리(d)와 옆으로 옮기는 거리(s)를 찾는다
+	//  ㄴ 화면 x = 0.5 + (x - s) / ((z + d) * kx) → 모든 점이 [왼쪽, 오른쪽] 안에 들게
+	private void FitCamera(float right)
+	{
+		Quaternion rotation = _camera.transform.rotation;
+
+		CollectFitPoints(Quaternion.Inverse(rotation));
+
+		if (_fitPoints.Count == 0)
+		{
+			return;
+		}
+
+		float tanHalf = Mathf.Tan(_camera.fieldOfView * 0.5f * Mathf.Deg2Rad);
+		float kx = 2f * tanHalf * _camera.aspect;
+		float leftEdge = _fitSideMargin - 0.5f;
+		float rightEdge = right - _fitSideMargin - 0.5f;
+
+		if (rightEdge <= leftEdge)
+		{
+			return;
+		}
+
+		float minZ = float.MaxValue;
+		float sumZ = 0f;
+
+		for (int i = 0; i < _fitPoints.Count; i++)
+		{
+			minZ = Mathf.Min(minZ, _fitPoints[i].z);
+			sumZ += _fitPoints[i].z;
+		}
+
+		float depth = Mathf.Max(0.01f, sumZ / _fitPoints.Count);
+		float low = Mathf.Max(-0.5f * depth, _camera.nearClipPlane - minZ + 0.05f);
+		float high = 3f * depth;
+		float d = high;
+		string summary = $"점 {_fitPoints.Count}개, 짐칸 왼쪽 {right:F2}";
+
+		// 물러날수록 넓게 보인다 → 들어가는 가장 가까운 거리를 반씩 좁혀 찾는다
+		if (CanFit(low, kx, leftEdge, rightEdge))
+		{
+			d = low;
+		}
+		else if (!CanFit(high, kx, leftEdge, rightEdge))
+		{
+			// 맞는 자리가 없으면 엉뚱한 곳으로 보내지 않고 씬에 놓인 자리 그대로
+			_camera.transform.position = _cameraBasePosition;
+			CPrint.Warn($"CInnPartyView : 영웅이 들어가는 카메라 자리를 못 찾아 원래 자리를 씁니다. ({summary})");
+			return;
+		}
+		else
+		{
+			for (int i = 0; i < 24; i++)
+			{
+				float mid = (low + high) * 0.5f;
+
+				if (CanFit(mid, kx, leftEdge, rightEdge))
+				{
+					high = mid;
+				}
+				else
+				{
+					low = mid;
+				}
+			}
+
+			d = high;
+		}
+
+		GetShiftRange(d, kx, leftEdge, rightEdge, false, out float minShift, out float maxShift);
+
+		float s = (minShift + maxShift) * 0.5f;
+
+		_camera.transform.position = _cameraBasePosition + rotation * new Vector3(s, 0f, -d);
+
+		if (_logDetail)
+		{
+			CPrint.Log($"CInnPartyView : 카메라 맞춤 (뒤로 {d:F2}, 옆으로 {s:F2} / {summary})");
+		}
+	}
+
+	// 앉은 영웅의 뼈 위치 → 영웅마다 감싸는 상자 꼭짓점을 처음 카메라 기준 좌표로 (한 번만 모은다)
+	//  ㄴ 렌더러 상자(bounds)·구운 메시는 원본 프리팹 크기·축이 섞여 엉뚱하게 잡힌다 → 실제 자세를 따라가는 뼈로 잰다
+	private void CollectFitPoints(Quaternion toCamera)
+	{
+		if (_fitPoints.Count > 0)
+		{
+			return;
+		}
+
+		List<Vector3> bones = new List<Vector3>();
+
+		for (int i = 0; i < _seated.Count; i++)
+		{
+			CSeated seated = _seated[i];
+
+			bones.Clear();
+			CollectBones(seated, toCamera, bones);
+
+			if (bones.Count == 0)
+			{
+				if (seated.Seat != null)
+				{
+					_fitPoints.Add(toCamera * (seated.Seat.position - _cameraBasePosition));
+				}
+
+				continue;
+			}
+
+			AddPaddedBox(bones);
+		}
+	}
+
+	// 켜진 스킨 렌더러의 뼈 → 처음 카메라 기준 좌표 (의자에서 너무 먼 보조 뼈는 뺀다)
+	private void CollectBones(CSeated seated, Quaternion toCamera, List<Vector3> result)
+	{
+		if (seated.Renderers == null || seated.Seat == null)
+		{
+			return;
+		}
+
+		List<Transform> found = new List<Transform>();
+
+		for (int i = 0; i < seated.Renderers.Length; i++)
+		{
+			if (!(seated.Renderers[i] is SkinnedMeshRenderer skinned) || !skinned.enabled || !skinned.gameObject.activeInHierarchy)
+			{
+				continue;
+			}
+
+			Transform[] bones = skinned.bones;
+
+			for (int j = 0; j < bones.Length; j++)
+			{
+				if (bones[j] != null && !found.Contains(bones[j]))
+				{
+					found.Add(bones[j]);
+				}
+			}
+		}
+
+		if (found.Count == 0)
+		{
+			return;
+		}
+
+		// 의자에서의 거리 중간값의 몇 배보다 먼 뼈는 무기 끝·보조 뼈로 보고 뺀다
+		List<float> distances = new List<float>(found.Count);
+
+		for (int i = 0; i < found.Count; i++)
+		{
+			distances.Add(Vector3.Distance(found[i].position, seated.Seat.position));
+		}
+
+		distances.Sort();
+
+		float limit = Mathf.Max(0.0001f, distances[distances.Count / 2]) * 4f;
+
+		for (int i = 0; i < found.Count; i++)
+		{
+			if (Vector3.Distance(found[i].position, seated.Seat.position) > limit)
+			{
+				continue;
+			}
+
+			result.Add(toCamera * (found[i].position - _cameraBasePosition));
+		}
+	}
+
+	// 뼈는 몸 안쪽에 있다 → 키에 비례해 옆·위로 넓힌 상자의 꼭짓점을 담는다
+	private void AddPaddedBox(List<Vector3> points)
+	{
+		Vector3 min = points[0];
+		Vector3 max = points[0];
+
+		for (int i = 1; i < points.Count; i++)
+		{
+			min = Vector3.Min(min, points[i]);
+			max = Vector3.Max(max, points[i]);
+		}
+
+		float height = max.y - min.y;
+
+		min.x -= height * _fitPadding.x;
+		max.x += height * _fitPadding.x;
+		max.y += height * _fitPadding.y;
+
+		for (int c = 0; c < 8; c++)
+		{
+			_fitPoints.Add
+				(
+				new Vector3
+				(
+				(c & 1) == 0 ? min.x : max.x,
+				(c & 2) == 0 ? min.y : max.y,
+				(c & 4) == 0 ? min.z : max.z
+				)
+				);
+		}
+	}
+
+	private bool CanFit(float d, float kx, float leftEdge, float rightEdge)
+	{
+		for (int i = 0; i < _fitPoints.Count; i++)
+		{
+			if (_fitPoints[i].z + d <= 0f)
+			{
+				return false;
+			}
+		}
+
+		// 세로는 씬에 놓인 높이 그대로 → 좌우 폭만 들어가면 된다 (아래로 내리면 바닥 밖 빈 곳이 보인다)
+		GetShiftRange(d, kx, leftEdge, rightEdge, false, out float minShift, out float maxShift);
+
+		return minShift <= maxShift;
+	}
+
+	// 모든 점이 [lowEdge, highEdge] 안에 드는 이동 범위 (vertical 이면 위아래, 아니면 좌우 / 최소가 최대보다 크면 못 들어간다)
+	private void GetShiftRange(float d, float k, float lowEdge, float highEdge, bool vertical, out float minShift, out float maxShift)
+	{
+		minShift = float.MinValue;
+		maxShift = float.MaxValue;
+
+		for (int i = 0; i < _fitPoints.Count; i++)
+		{
+			Vector3 p = _fitPoints[i];
+			float axis = vertical ? p.y : p.x;
+			float size = k * (p.z + d);
+
+			minShift = Mathf.Max(minShift, axis - highEdge * size);
+			maxShift = Mathf.Min(maxShift, axis - lowEdge * size);
+		}
+	}
+	#endregion
+
 	private void PlaceLabel(CSeated seated)
 	{
 		if (seated.Label == null || seated.Seat == null || _camera == null)
@@ -738,7 +1057,7 @@ public class CInnPartyView : MonoBehaviour
 		}
 
 		Vector3 screen = _camera.WorldToScreenPoint(seated.Seat.position);
-		bool visible = screen.z > 0f;
+		bool visible = screen.z > 0f && !_isCovered;
 
 		if (seated.Label.gameObject.activeSelf != visible)
 		{
