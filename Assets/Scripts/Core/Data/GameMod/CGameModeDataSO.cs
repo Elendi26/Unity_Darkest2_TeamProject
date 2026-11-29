@@ -86,7 +86,7 @@ public class CGameModeDataSO : CGameDataSO
 
         if (!HasValidSceneReference && string.IsNullOrWhiteSpace(_sceneAddress))
         {
-            CPrint.Warn($"{name} : 어드레서블 SceneReference와 SceneAddress가 모두 비어 있습니다.");
+            CPrint.Warn($"CGameModeDataSO : {name} : 어드레서블 SceneReference와 SceneAddress가 모두 비어 있습니다.");
         }
     }
 }

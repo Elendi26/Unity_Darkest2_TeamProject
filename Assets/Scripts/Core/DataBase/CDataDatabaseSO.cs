@@ -23,7 +23,7 @@ public abstract class CDataDatabaseSO<T> : ScriptableObject, ISerializationCallb
     #endregion
 
     /// <summary>
-    /// ID를 통해 데이터를 검색합니다.
+    /// ID를 통해 데이터를 검색
     /// </summary>
     /// <param name="id">검색할 데이터 ID</param>
     /// <param name="data">찾은 데이터 결과</param>
@@ -81,13 +81,13 @@ public abstract class CDataDatabaseSO<T> : ScriptableObject, ISerializationCallb
 
             if (string.IsNullOrWhiteSpace(id))
             {
-                CPrint.Warn($"{name} / {i} → Data의 ID가 비어 있습니다.");
+                CPrint.Warn($"CDataDatabaseSO : {name} / {i} → Data의 ID가 비어 있습니다.");
                 continue;
             }
 
             if (!ids.Add(id))
             {
-                CPrint.Warn($"{name} : 중복 ID 발견 {id}");
+                CPrint.Warn($"CDataDatabaseSO : {name} : 중복 ID 발견 {id}");
             }
         }
 

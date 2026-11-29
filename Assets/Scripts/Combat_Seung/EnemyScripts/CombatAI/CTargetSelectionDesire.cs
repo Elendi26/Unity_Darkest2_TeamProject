@@ -83,7 +83,7 @@ public abstract class CTargetSelectionDesire
 
 /// <summary>
 /// 단일 대상은 잃은 체력 비율을 반영(최대 60% 우선 선택 + 가중치 추첨)해 고르고,
-/// 광역(AOE) 스킬은 스킬 대상 열/진영 구성에 맞춰 유효 후보 전체를 선정하는 타겟 욕구입니다.
+/// 광역 스킬은 스킬 대상 열/진영 구성에 맞춰 유효 후보 전체를 선정하는 타겟 욕구
 /// </summary>
 public class CTargetSelectionHpRatioWeighted : CTargetSelectionDesire
 {
@@ -108,7 +108,7 @@ public class CTargetSelectionHpRatioWeighted : CTargetSelectionDesire
 
     /// <summary>
     /// 광역이면 스킬 구성에 따라 정해진 유효 대상 전체를 적용하고,
-    /// 단일 대상이면 잃은 체력 비율을 반영해 최종 대상을 결정합니다.
+    /// 단일 대상이면 잃은 체력 비율을 반영해 최종 대상을 결정
     /// </summary>
     public override bool SelectTarget
         (
@@ -200,13 +200,21 @@ public class CTargetSelectionRandom : CTargetSelectionDesire
         Type = ETargetDesireType.Random;
     }
 
-    public override bool SelectTarget(
+    public override bool SelectTarget
+        (
         CEntityRuntimeData performer,
         CMonsterBrainDecision decision,
-        IReadOnlyList<CEntityRuntimeData> entityTargets)
+        IReadOnlyList<CEntityRuntimeData> entityTargets
+        )
     {
-        if (performer == null || performer.IsDead() || decision == null || decision.SelectedSkill == null ||
-            entityTargets == null || entityTargets.Count == 0)
+        if (
+            performer == null || 
+            performer.IsDead() || 
+            decision == null || 
+            decision.SelectedSkill == null ||
+            entityTargets == null || 
+            entityTargets.Count == 0
+            )
         {
             return false;
         }

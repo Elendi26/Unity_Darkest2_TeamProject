@@ -4,7 +4,7 @@ using UnityEngine;
 public class CAudioClipSO : CDataDatabaseSO<CAudioClipDataSO>
 {
     /// <summary>
-    /// 문자열 ID를 통해 SFX 오디오 클립을 반환합니다.
+    /// 문자열 ID를 통해 SFX 오디오 클립을 반환
     /// </summary>
     public AudioClip GetClip(string id)
     {
@@ -13,7 +13,7 @@ public class CAudioClipSO : CDataDatabaseSO<CAudioClipDataSO>
             return data.Clip;
         }
 
-        CPrint.Warn($"해당 ID의 SFX 데이터를 찾을 수 없습니다: {id}");
+        CPrint.Warn($"CAudioClipSO : 해당 ID의 SFX 데이터를 찾을 수 없습니다: {id}");
         return null;
     }
 }

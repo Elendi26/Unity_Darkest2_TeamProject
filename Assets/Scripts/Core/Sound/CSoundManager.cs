@@ -6,7 +6,6 @@ using UnityEngine;
 
 public class CSoundManager : CManagerSingleton<CSoundManager>
 {
-    protected override bool IsDontDestroy => true;
 
     #region 인스펙터
     [Header("SFX 데이터베이스")]
@@ -47,6 +46,7 @@ public class CSoundManager : CManagerSingleton<CSoundManager>
     #endregion
 
     #region 프로퍼티
+    protected override bool IsDontDestroy => true;
     public float MasterVolume
     {
         get

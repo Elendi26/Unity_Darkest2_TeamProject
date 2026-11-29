@@ -23,7 +23,7 @@ public class CAudioClipDataSO : CGameDataSO
 
         if (_clip == null)
         {
-            CPrint.Warn($"{name} : AudioClip이 비어 있습니다.");
+            CPrint.Warn($"CAudioClipDataSO : {name} : AudioClip이 비어 있습니다.");
         }
     }
 }

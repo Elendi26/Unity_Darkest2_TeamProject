@@ -56,7 +56,7 @@ public class CAdditiveSceneReturn : MonoBehaviour
     }
 
     /// <summary>
-    /// 지정한 additiveMode를 비동기로 닫고 노드로 복귀합니다.
+    /// 지정한 additiveMode를 비동기로 닫고 노드로 복귀
     /// </summary>
     public async UniTask<bool> ReturnToMainAsync(string modeId)
     {

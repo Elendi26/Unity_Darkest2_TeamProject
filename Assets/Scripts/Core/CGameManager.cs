@@ -4,7 +4,6 @@ using UnityEngine;
 
 public class CGameManager : CManagerSingleton<CGameManager>
 {
-    protected override bool IsDontDestroy => true;
 
     #region 인스펙터
     [SerializeField] private CGameModeDatabaseSO _gameModeDB;
@@ -20,23 +19,20 @@ public class CGameManager : CManagerSingleton<CGameManager>
     // 내부 변수
     private bool _isQuitting;
 
+    #region 프로퍼티
+    protected override bool IsDontDestroy => true;
     public CGameModeDataSO CurrentGameMode { get; private set; }
-
     public string TitleModeId => _titleModeId;
     public string NodeModeId => _nodeModeId;
     public string CrossroadsModeId => _crossroadsModeId;
     public string CombatModeId => _combatModeId;
     public string InnModeId => _innModeId;
+    #endregion
 
-    /// <summary>
-    /// 현재 게임 모드가 변경되었을 때 발생합니다. (이전 모드, 현재 모드)
-    /// </summary>
+    #region 이벤트
     public event Action<CGameModeDataSO, CGameModeDataSO> OnGameModeChanged;
-
-    /// <summary>
-    /// 애디티브 게임 모드가 닫혔을 때 발생합니다. (닫힌 모드 ID)
-    /// </summary>
     public event Action<string> OnAdditiveModeClosed;
+    #endregion
 
     protected override void Awake()
     {
@@ -78,7 +74,7 @@ public class CGameManager : CManagerSingleton<CGameManager>
             return;
         }
 
-        // 씬 전환/페이드가 진행 중이면 완료 시점까지 기다렸다가 재생합니다.
+        // 씬 전환/페이드가 진행 중이면 완료 시점까지 기다렸다가 재생
         if (CAddressableSceneManager.Instance != null && CAddressableSceneManager.Instance.IsTransitioning)
         {
             PlayBgmAfterTransitionAsync(currentMode).Forget();
@@ -102,13 +98,13 @@ public class CGameManager : CManagerSingleton<CGameManager>
     }
 
     /// <summary>
-    /// 모드 ID에 해당하는 게임 모드 데이터를 조회합니다.
+    /// 모드 ID에 해당하는 게임 모드 데이터를 조회
     /// </summary>
     public CGameModeDataSO GetGameModeData(string modeId)
     {
         if (_gameModeDB == null)
         {
-            CPrint.Warn("CGameModeDatabaseSO가 할당되지 않았습니다.");
+            CPrint.Warn("CGameManager : CGameModeDatabaseSO가 할당되지 않았습니다.");
             return null;
         }
 
@@ -116,7 +112,7 @@ public class CGameManager : CManagerSingleton<CGameManager>
     }
 
     /// <summary>
-    /// 씬 로드 없이 현재 게임 모드 상태와 변경 이벤트만 갱신합니다.
+    /// 씬 로드 없이 현재 게임 모드 상태와 변경 이벤트를 갱신
     /// </summary>
     public void SetCurrentGameModeWithoutLoad(string modeId)
     {
@@ -133,7 +129,7 @@ public class CGameManager : CManagerSingleton<CGameManager>
     }
 
     /// <summary>
-    /// 지정한 게임 모드로 비동기 전환을 요청합니다.
+    /// 지정한 게임 모드로 비동기 전환을 요청
     /// </summary>
     public void ChangeGameMode(string modeId)
     {
@@ -141,7 +137,7 @@ public class CGameManager : CManagerSingleton<CGameManager>
     }
 
     /// <summary>
-    /// 지정한 게임 모드로 씬을 로드하고 현재 모드를 전환합니다.
+    /// 지정한 게임 모드로 씬을 로드하고 현재 모드를 전환
     /// </summary>
     public async UniTask<bool> ChangeGameModeAsync(string modeId)
     {
@@ -153,7 +149,7 @@ public class CGameManager : CManagerSingleton<CGameManager>
 
         if (CAddressableSceneManager.Instance == null)
         {
-            CPrint.Warn("CAddressableSceneManager.Instance가 없어 씬을 로드할 수 없습니다.");
+            CPrint.Warn("CGameManager : CAddressableSceneManager.Instance가 없어 씬을 로드할 수 없습니다.");
             return false;
         }
 
@@ -195,7 +191,7 @@ public class CGameManager : CManagerSingleton<CGameManager>
         CurrentGameMode = nextModeData;
 
         string prevId = previousMode != null ? previousMode.Id : "None";
-        CPrint.Log($"게임 모드 변경 완료: {prevId} → {CurrentGameMode.Id}");
+        CPrint.Log($"게임 모드 변경 완료 : {prevId} → {CurrentGameMode.Id}");
         OnGameModeChanged?.Invoke(previousMode, CurrentGameMode);
         return true;
     }
@@ -209,7 +205,7 @@ public class CGameManager : CManagerSingleton<CGameManager>
     }
 
     /// <summary>
-    /// 애디티브 씬을 언로드하고 남은 애디티브 씬이 없으면 기본 Node 모드로 복구합니다.
+    /// 애디티브 씬을 언로드하고 액티브 씬인 nodeMode로 복구합니다.
     /// </summary>
     public async UniTask<bool> CloseAdditiveModeAsync(string modeId, bool useFade = true)
     {
@@ -245,17 +241,12 @@ public class CGameManager : CManagerSingleton<CGameManager>
         return true;
     }
 
-    /// <summary>
-    /// 게임을 종료합니다.
-    /// </summary>
     public void QuitGame()
     {
         QuitGameAsync().Forget();
     }
 
-    /// <summary>
-    /// 페이드 연출 후 애플리케이션을 종료합니다.
-    /// </summary>
+
     public async UniTask QuitGameAsync(bool useFade = true)
     {
         if (_isQuitting)

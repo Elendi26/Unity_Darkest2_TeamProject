@@ -15,7 +15,7 @@ public class CAssetManager : CManagerSingleton<CAssetManager>
 
 
     /// <summary>
-    /// 에셋을 동기 방식으로 즉시 로드합니다.
+    /// 에셋을 동기 방식으로 즉시 로드
     /// </summary>
     /// <typeparam name="T">로드할 에셋 타입</typeparam>
     /// <param name="address">어드레서블 주소(경로)</param>
@@ -51,7 +51,7 @@ public class CAssetManager : CManagerSingleton<CAssetManager>
     }
 
     /// <summary>
-    /// 에셋을 비동기 방식으로 로드하고, 완료 시 콜백을 호출합니다.
+    /// 에셋을 비동기 방식으로 로드하고, 완료 시 콜백을 호출
     /// </summary>
     /// <typeparam name="T">로드할 에셋 타입</typeparam>
     /// <param name="address">어드레서블 주소(경로)</param>
@@ -95,7 +95,7 @@ public class CAssetManager : CManagerSingleton<CAssetManager>
     }
 
     /// <summary>
-    /// 로드된 에셋의 메모리를 해제합니다.
+    /// 로드된 에셋의 메모리를 해제
     /// </summary>
     /// <param name="address">어드레서블 주소(경로)</param>
     public void Release(string address)

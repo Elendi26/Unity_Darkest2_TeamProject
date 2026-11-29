@@ -33,7 +33,7 @@ public class CObjectPool<T> where T : class
     }
 
     /// <summary>
-    /// 지정한 용량만큼 풀을 미리 채웁니다 (Pre-warm).
+    /// 지정한 용량만큼 풀을 미리 채웁니다 (Pre-warm)
     /// </summary>
     /// <param name="capacity">확장할 개수</param>
     public void Warm(int capacity)
@@ -45,7 +45,7 @@ public class CObjectPool<T> where T : class
     }
 
     /// <summary>
-    /// 풀에 있는 모든 객체를 파괴하고 메모리를 정리합니다.
+    /// 풀에 있는 모든 객체를 파괴하고 메모리를 정리
     /// </summary>
     public void DestroyPool()
     {
@@ -107,7 +107,7 @@ public class CObjectPool<T> where T : class
     }
 
     /// <summary>
-    /// 사용이 끝난 아이템을 풀로 반환합니다.
+    /// 사용이 끝난 아이템을 풀로 반환
     /// </summary>
     /// <param name="item">반환할 아이템</param>
     public void ReleaseItem(T item)
@@ -120,7 +120,7 @@ public class CObjectPool<T> where T : class
         }
         else
         {
-            CPrint.Warn("해당 오브젝트 풀에 존재하지 않는 아이템 반환 시도: " + item);
+            CPrint.Warn("CObjectPool : 해당 오브젝트 풀에 존재하지 않는 아이템 반환 시도: " + item);
         }
     }
 
