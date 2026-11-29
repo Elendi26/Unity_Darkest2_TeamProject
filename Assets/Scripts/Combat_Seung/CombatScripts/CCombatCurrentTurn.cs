@@ -45,6 +45,7 @@ public class CCombatCurrentTurn : MonoBehaviour
         if(_combatSkillbar != null)
         {
             _combatSkillbar.OnSkillSelected += SkillSelect;
+            _combatSkillbar.TurnPass += TurnPass;
         }
     }
 
@@ -53,6 +54,7 @@ public class CCombatCurrentTurn : MonoBehaviour
         if (_combatSkillbar != null)
         {
             _combatSkillbar.OnSkillSelected -= SkillSelect;
+            _combatSkillbar.TurnPass -= TurnPass;
         }
     }
 
@@ -176,6 +178,27 @@ public class CCombatCurrentTurn : MonoBehaviour
     {
         _selectType = ECombatSelectType.None;
     }
+
+    public void TurnPass()
+    {
+        if(_entity != null && _entity.IsHero())
+        {
+            StateReset();
+            _entity.ModifyStat(EEntityStat.HP, -5f);
+            _entity.ShowDamageTextUI(5f);
+
+            if(_entity == null || _entity.IsDead() || _entity.IsCorpse)
+            {
+                return;
+            }
+
+
+            CCombatManager.Instance.TurnOver();
+
+        }
+
+    }
+
 
     // 코루틴으로 바꾸고, 행동 패턴전 딜레이를 준다.
     private IEnumerator ExecuteEnemyTurn()

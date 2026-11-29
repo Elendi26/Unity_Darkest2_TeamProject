@@ -9257,7 +9257,7 @@ MonoBehaviour:
   - {fileID: 1792426982}
   - {fileID: 1436858329}
   - {fileID: 2137331080}
-  disValue: 0.5
+  disValue: 3
   sclValue: 1.5
 --- !u!114 &745070488
 MonoBehaviour:
@@ -14694,7 +14694,7 @@ RectTransform:
   - {fileID: 1986036412}
   - {fileID: 1133245881}
   - {fileID: 408298739}
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 1557776049}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
@@ -19960,7 +19960,8 @@ Transform:
   m_LocalPosition: {x: 0.6804148, y: 1.2876035, z: 202.76067}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1211770606}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1559140255
@@ -28980,5 +28981,4 @@ SceneRoots:
   - {fileID: 52760427}
   - {fileID: 745070489}
   - {fileID: 1557776049}
-  - {fileID: 1211770606}
   - {fileID: 780488888}
