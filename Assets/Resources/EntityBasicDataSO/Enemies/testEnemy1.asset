@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: testEnemy1
   m_EditorClassIdentifier: 
   _heroID: Lost_soul1
-  _name: "\uC78A\uD78C \uC601\uD63C1"
+  _name: "\uC78A\uD78C \uC601\uD63C"
   _jobTitle: "\uCB49\uC815\uC774"
   _heroSmallTalk: 
   _heroSpecs: []

@@ -13,14 +13,14 @@ MonoBehaviour:
   m_Name: testEnemy3
   m_EditorClassIdentifier: 
   _heroID: Lost_soul3
-  _name: "\uC78A\uD78C \uC601\uD63C3"
+  _name: "\uC816\uC740 \uC601\uD63C"
   _jobTitle: "\uCB49\uC815\uC774"
   _heroSmallTalk: 
   _heroSpecs: []
-  _maxHP: 13
-  _currentHP: 13
+  _maxHP: 15
+  _currentHP: 15
   _maxStress: 0
-  _speed: 1
+  _speed: 4
   _bleedRes: 10
   _blightRes: 40
   _burnRes: 10
