@@ -827,7 +827,7 @@ public class CCombatNodeHandler : MonoBehaviour, INodeHandler, INodeHandlerGroup
 			return;
 		}
 
-		_isFighting = false;
+        _isFighting = false;
 		StartCoroutine(LeaveRoutine(ECombatResult.Abandoned));
 	}
 	#endregion
@@ -862,15 +862,10 @@ public class CCombatNodeHandler : MonoBehaviour, INodeHandler, INodeHandlerGroup
 			// 시체까지 소멸했을 경우 null이된다
 			CEntityRuntimeData hero = i < heroes.Count ? heroes[i] : null;
 
-			if (hero == null || hero.HeroBasicData == null)
-			{
-				continue;
-			}
-
-			UserProfileData.HeroSaveData save = canSave ? FindSave(profile, hero.HeroBasicData.HeroID) : null;
+			UserProfileData.HeroSaveData save = canSave ? FindSave(profile, heroID) : null;
 			bool isDead = (hero == null) || hero.IsDead();
 			int hp = isDead ? 0 : Mathf.Max(1, Mathf.RoundToInt(hero.GetStat(EEntityStat.HP)));
-			int stress = Mathf.Max(0, Mathf.RoundToInt(hero.GetStat(EEntityStat.Stress)));
+			int stress = isDead ? 0 : Mathf.Max(0, Mathf.RoundToInt(hero.GetStat(EEntityStat.Stress)));
 
 			// 전투 전 값은 아직 덮어쓰지 않은 프로필에서 (프로필이 없으면 변화 없이)
 			if(hero != null && hero.HeroBasicData != null)
