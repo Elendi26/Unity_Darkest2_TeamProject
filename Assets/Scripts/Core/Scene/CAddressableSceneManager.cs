@@ -9,7 +9,6 @@ using UnityEngine.SceneManagement;
 
 public class CAddressableSceneManager : CManagerSingleton<CAddressableSceneManager>
 {
-    protected override bool IsDontDestroy => true;
 
     #region 내부 변수
     private readonly Dictionary<string, AsyncOperationHandle<SceneInstance>> _additiveHandles
@@ -20,11 +19,14 @@ public class CAddressableSceneManager : CManagerSingleton<CAddressableSceneManag
     private bool _transitioning;
     #endregion
 
+    #region 프로퍼티
+    protected override bool IsDontDestroy => true;
     public bool IsTransitioning => _transitioning;
     public bool HasAnyAdditiveScene => _additiveHandles.Count > 0;
+    #endregion
 
     /// <summary>
-    /// 지정한 씬 키 또는 모드 ID에 해당하는 Additive 씬이 현재 로드되어 있는지 확인합니다.
+    /// 지정한 씬 키 또는 모드 ID에 해당하는 Additive 씬이 현재 로드되어 있는지 확인
     /// </summary>
     public bool IsAdditiveLoaded(string keyOrModeId)
     {
@@ -38,7 +40,7 @@ public class CAddressableSceneManager : CManagerSingleton<CAddressableSceneManag
     }
 
     /// <summary>
-    /// 어드레서블 주소(문자열)로 씬을 로드합니다.
+    /// 어드레서블 주소(string modeId)로 씬을 로드
     /// </summary>
     public async UniTask<bool> LoadSceneWithFadeAsync
         (
@@ -68,7 +70,7 @@ public class CAddressableSceneManager : CManagerSingleton<CAddressableSceneManag
     }
 
     /// <summary>
-    /// AssetReference로 어드레서블 씬을 로드합니다.
+    /// AssetReference로 어드레서블 씬을 로드
     /// </summary>
     public async UniTask<bool> LoadSceneWithFadeAsync
         (
@@ -99,7 +101,7 @@ public class CAddressableSceneManager : CManagerSingleton<CAddressableSceneManag
     }
 
     /// <summary>
-    /// 페이드 연출을 포함해 Additive 씬을 언로드합니다.
+    /// 페이드 연출을 포함해 Additive 씬을 언로드
     /// </summary>
     public async UniTask<bool> UnloadAdditiveSceneWithFadeAsync
         (

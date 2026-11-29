@@ -9,7 +9,6 @@ using UnityEngine.ResourceManagement.AsyncOperations;
 
 public class CFadeController : CManagerSingleton<CFadeController>
 {
-    protected override bool IsDontDestroy => true;
 
     #region 인스펙터
     [Header("어드레서블 페이드 UI 설정")]
@@ -31,8 +30,10 @@ public class CFadeController : CManagerSingleton<CFadeController>
     private readonly List<InputDevice> _disabledDevices = new List<InputDevice>();
     #endregion
 
-    // 프로퍼티
+    #region 프로퍼티
+    protected override bool IsDontDestroy => true;
     public bool IsReady => _group != null;
+    #endregion    
 
     protected override void Awake()
     {
@@ -41,7 +42,7 @@ public class CFadeController : CManagerSingleton<CFadeController>
     }
 
     /// <summary>
-    /// 외부 초기화 흐름에서 선제 로드를 끝까지 기다릴 때 호출합니다.
+    /// 외부 초기화 흐름에서 선제 로드를 끝까지 기다릴 때 호출
     /// </summary>
     public async UniTask<bool> PreloadFadeUIAsync()
     {
@@ -49,7 +50,7 @@ public class CFadeController : CManagerSingleton<CFadeController>
     }
 
     /// <summary>
-    /// 화면을 어둡게(알파 1) 전환합니다.
+    /// 화면을 어둡게(알파 1) 전환
     /// </summary>
     public async UniTask FadeInAsync(float duration = -1f)
     {
@@ -63,7 +64,7 @@ public class CFadeController : CManagerSingleton<CFadeController>
     }
 
     /// <summary>
-    /// 화면을 밝게(알파 0) 전환합니다.
+    /// 화면을 밝게(알파 0) 전환
     /// </summary>
     public async UniTask FadeOutAsync(float duration = -1f)
     {
