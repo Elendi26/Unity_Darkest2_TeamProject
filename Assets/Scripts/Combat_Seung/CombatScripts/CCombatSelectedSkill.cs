@@ -21,6 +21,12 @@ public class CCombatSelectedSkill : MonoBehaviour
     [Header("적군 랭크 사이 + 아이콘")]
     [SerializeField] private GameObject[] _enemyPlusIcons;
 
+    [Header("연출용 거리 비율")]
+    [SerializeField] private float disValue = 0.5f;
+
+    [Header("연출용 스케일 확대 비율")]
+    [SerializeField] private float sclValue = 1.5f;
+
     private CEntityRuntimeData _entity;
     private CSkillDataSO _skillData;
     private CEntityAnimation _animation;
@@ -338,57 +344,102 @@ public class CCombatSelectedSkill : MonoBehaviour
 
     private void SkillExcute(CEntityRuntimeData target)
     {
-        Coroutine coroutine = StartCoroutine(UseSkillCoroutine(target));
+        //Coroutine coroutine = StartCoroutine(UseSkillCoroutine(target));
       
-        _animation.IdleAnimate();
+        //_animation.IdleAnimate();
 
-        CCombatManager.Instance.TurnOver();
+        //CCombatManager.Instance.TurnOver();
+
+        // 모든 타겟의 대상 (1명 이상)을 모두 List로 관리하기 위해서 한명이어도 List로 넣을 수 있게 수정 후 위임했습니다.
+
+        List<CEntityRuntimeData> targets = new List<CEntityRuntimeData>();
+        if(target != null)
+        {
+            targets.Add(target);
+        }
+
+        SkillExcute(targets);
     }
 
     private void SkillExcute(List<CEntityRuntimeData> targets)
     {
-        Coroutine[] coroutines = new Coroutine[targets.Count];
+        //Coroutine[] coroutines = new Coroutine[targets.Count];
 
-        for (int i = 0; i < targets.Count; i++)
+        //for (int i = 0; i < targets.Count; i++)
+        //{
+        //    coroutines[i] = StartCoroutine(UseSkillCoroutine (targets[i]));
+        //}
+
+        //for (int i = 0; i < targets.Count; i++)
+        //{
+        //    StopCoroutine(coroutines[i]);
+
+        //    _animation.IdleAnimate(targets[i].GetAnimator());
+        //}
+
+        //CCombatManager.Instance.TurnOver();
+
+        // 간단하게 코루틴만 실행시키게 했습니다.
+
+        StartCoroutine(UseSkillCoroutine(targets));
+
+
+    }
+
+    private IEnumerator UseSkillCoroutine(List<CEntityRuntimeData> targets)
+    {
+        Vector3 userOriginPos = _entity.transform.position;
+        Vector3 userOriginScl = _entity.transform.localScale;
+
+        Coroutine animationA = StartCoroutine(_animation.UseSkillAnimationCoroutine(_entity.transform, userOriginPos, userOriginScl, disValue, sclValue));
+
+        List<Coroutine> targetAnimations = new List<Coroutine>();
+
+        if (targets != null)
         {
-            coroutines[i] = StartCoroutine(UseSkillCoroutine (targets[i]));
+            for (int i = 0; i< targets.Count; i++)
+            {
+                CEntityRuntimeData target = targets[i];
+
+                if(target == null)
+                {
+                    continue;
+                }
+
+                Vector3 targetOriginPos = (target == _entity) ? userOriginPos : target.transform.position;
+                Vector3 targetOriginScl = (target == _entity) ? userOriginScl : target.transform.localScale;
+
+                bool critical = CheckCritical(target);
+                bool hit = CheckHit(target);
+
+                _skillData.UseSKill(_entity, target, critical, hit);
+
+                // 여기 앞이나 뒤에 연출 코드를 넣으시면 됩니다
+                if (!hit)
+                {
+                    target.ShowDamageTextUI(0f);
+                }
+
+                Coroutine targetAnimation = hit ? StartCoroutine(_animation.HitAnimationCoroutine(target.GetAnimator(), target.transform, targetOriginPos, targetOriginScl, disValue, sclValue, _skillData.UseSkillDelay, _skillData.AfterSkillDelay)) : StartCoroutine(_animation.DodgeAnimationCoroutine(target.GetAnimator(), target.transform, targetOriginPos, targetOriginScl, disValue, sclValue, _skillData.UseSkillDelay, _skillData.AfterSkillDelay));
+
+                targetAnimations.Add(targetAnimation);
+            }
+
+
         }
 
-        for (int i = 0; i < targets.Count; i++)
-        {
-            StopCoroutine(coroutines[i]);
+        // 애니메이션 끝날 때 까지 대기
+        yield return animationA;
 
-            _animation.IdleAnimate(targets[i].GetAnimator());
+        for(int i = 0; i < targetAnimations.Count; i++)
+        {
+            if (targetAnimations[i] != null)
+            {
+                yield return targetAnimations[i];
+            }
         }
 
         CCombatManager.Instance.TurnOver();
-    }
-
-    private IEnumerator UseSkillCoroutine(CEntityRuntimeData target)
-    {
-        bool critical = CheckCritical(target);
-        bool hit = CheckHit(target);
-
-        _skillData.UseSKill(_entity, target, critical, hit);
-
-        // 여기 앞이나 뒤에 연출 코드를 넣으시면 됩니다
-        if (!hit)
-        {
-            target.ShowDamageTextUI(0f);
-        }
-        // 만약 코루틴으로 연출을 넣으실 땐 CSkillDataSO의 Delay를 참조해서 사용해주세요
-        // 애니메이션이 해당 Delay를 참조해서 해당 시간동안 작동하기 때문에 해당 Delay를 참조하면 동일한 시간동안 움직일 수 있습니다
-        // 추천하는 형태는 UseSkillAnimationCoroutine F12로 따라가셔서 확인해보시면 될 것 같습니다
-
-        Coroutine animationA = StartCoroutine(_animation.UseSkillAnimationCoroutine());
-        Coroutine targetAnimation = hit ? StartCoroutine(_animation.HitAnimationCoroutine(target.GetAnimator(), _skillData.UseSkillDelay, _skillData.AfterSkillDelay)) : StartCoroutine(_animation.DodgeAnimationCoroutine(target.GetAnimator(), _skillData.UseSkillDelay, _skillData.AfterSkillDelay));
-
-        yield return animationA;
-
-        if (targetAnimation != null)
-        {
-            yield return targetAnimation;
-        }
 
     }
     
